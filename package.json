@@ -1,0 +1,57 @@
+{
+  "name": "wagering-processor",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Distributed wagering processor: wallets, append-only ledger and idempotent wager transactions over HTTP and SQS",
+  "type": "module",
+  "packageManager": "bun@1.4.5",
+  "engines": {
+    "bun": ">=1.4.5 <2"
+  },
+  "scripts": {
+    "start": "bun run src/main.ts",
+    "dev": "bun --watch run src/main.ts",
+    "typecheck": "tsc --noEmit",
+    "migration:up": "bun run src/infrastructure/persistence/migrate.ts up",
+    "migration:down": "bun run src/infrastructure/persistence/migrate.ts down",
+    "migration:status": "bun run src/infrastructure/persistence/migrate.ts status",
+    "migration:create": "bunx --bun mikro-orm migration:create --blank",
+    "infra:up": "docker compose up -d --wait postgres sqs",
+    "infra:down": "docker compose down -v",
+    "test": "bun test --timeout=30000 ./test/unit",
+    "test:unit": "bun test --timeout=30000 ./test/unit",
+    "test:integration": "bun test --timeout=120000 ./test/integration",
+    "test:e2e": "bun test --timeout=180000 ./test/integration/e2e",
+    "test:concurrency": "bun test --timeout=300000 ./test/concurrency",
+    "test:chaos": "RUN_CHAOS=1 bun test --timeout=300000 ./test/concurrency/chaos.test.ts",
+    "test:all": "bun run test:unit && bun run test:integration && bun run test:concurrency",
+    "test:load": "bun run load/load-test.ts",
+    "test:load:hot-wallet": "LOAD_PROFILE=hot-wallet HOT_WALLETS=1 HOT_SHARE=0.8 DURATION_S=20 WARMUP_S=5 bun run load/load-test.ts",
+    "test:load:paced": "LOAD_PROFILE=paced TARGET_RPS=120 DURATION_S=30 WARMUP_S=5 bun run load/load-test.ts"
+  },
+  "mikro-orm": {
+    "configPaths": [
+      "./src/infrastructure/persistence/mikro-orm.config.ts"
+    ]
+  },
+  "dependencies": {
+    "@aws-sdk/client-sqs": "3.1178.0",
+    "@mikro-orm/core": "7.2.12",
+    "@mikro-orm/migrations": "7.2.12",
+    "@mikro-orm/postgresql": "7.2.12",
+    "@nestjs/common": "12.6.2",
+    "@nestjs/core": "12.6.2",
+    "@nestjs/platform-express": "12.6.2",
+    "@prometheus-io/client": "0.16.1",
+    "pino": "10.4.0",
+    "reflect-metadata": "0.2.2",
+    "rxjs": "7.8.2",
+    "zod": "4.6.7"
+  },
+  "devDependencies": {
+    "@mikro-orm/cli": "7.2.12",
+    "@nestjs/testing": "12.6.2",
+    "@types/bun": "1.4.5",
+    "typescript": "6.0.3"
+  }
+}

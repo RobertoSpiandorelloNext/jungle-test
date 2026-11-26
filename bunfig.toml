@@ -1,0 +1,9 @@
+[install]
+exact = true
+
+[test]
+preload = ["./test/support/preload.ts"]
+
+[run]
+# Kill child processes spawned by tests when the parent exits (multi-instance tests).
+noOrphans = true

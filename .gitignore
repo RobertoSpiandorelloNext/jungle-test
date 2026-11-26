@@ -1,0 +1,10 @@
+node_modules/
+dist/
+coverage/
+*.log
+.env
+.env.local
+load/results/*.json
+!load/results/.gitkeep
+.DS_Store
+test/.logs/
